@@ -1,0 +1,17 @@
+{
+  "_comment": "Редагуйте цей файл, якщо дизайн «Єдиної школи» змінився. Нічого перекомпільовувати не треба. Для підбору селекторів натисніть «Діагностика» в застосунку: HTML і скріншот сторінки збережуться в папці debug/.",
+
+  "login_url": "https://eschool-ua.com",
+  "diary_url": "",
+  "date_url_template": "",
+
+  "login_form_selector": "input[type='password']",
+
+  "day_block": "[class*='day'], [class*='Day']",
+  "day_date": "[class*='date'], [class*='Date'], h2, h3",
+  "lesson_row": "[class*='lesson'], [class*='Lesson'], tr",
+  "row_date": "",
+  "subject": "[class*='subject'], [class*='Subject'], [class*='name'], td:first-child",
+  "homework_text": "[class*='homework'], [class*='Homework'], [class*='hometask'], [class*='task']",
+  "attachment": "a[href*='file'], a[href*='download'], a[href$='.jpg'], a[href$='.png'], a[href$='.pdf']"
+}

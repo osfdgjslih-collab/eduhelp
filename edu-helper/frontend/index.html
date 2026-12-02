@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шкільний асистент</title>
+<style>
+:root{
+  --paper:#f2f5fa; --card:#ffffff; --ink:#0f1b33; --muted:#5b6785; --line:#d5ddec;
+  --pen:#2d4bdb; --pen-dark:#2139a8; --marker:#ffe066; --ok:#1b7f4b; --err:#b3261e;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--paper:#0e1424;--card:#171f35;--ink:#e8edfb;--muted:#9aa6c6;--line:#2a3555;--pen:#7f97ff;--pen-dark:#a6b6ff;--marker:#6b5a12;--ok:#5fd194;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 var(--sans);color:var(--ink);background:var(--paper);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{padding:28px 20px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+nav h1{font:700 22px/1.2 var(--serif);margin:0 0 28px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:10px 12px;margin:2px 0;font:inherit;color:var(--muted);cursor:pointer;border-radius:0 6px 6px 0}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);font-weight:600;border-left-color:var(--pen);background:var(--card)}
+main{padding:32px clamp(16px,4vw,48px) 80px;max-width:980px}
+h2{font:700 28px/1.2 var(--serif);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.tag{background:var(--marker);padding:0 6px;border-radius:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
+button.btn{font:inherit;font-weight:600;border:1.5px solid var(--pen);background:var(--pen);color:#fff;padding:9px 16px;border-radius:8px;cursor:pointer}
+button.btn:hover{background:var(--pen-dark)}
+button.btn.ghost{background:transparent;color:var(--pen)}
+button.btn.small{padding:5px 11px;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.task{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.task h3{margin:0;font:700 18px/1.3 var(--serif)}
+.task p{margin:4px 0 8px;color:var(--muted);white-space:pre-wrap}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl select{width:auto}
+.out{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.out h4{margin:14px 0 6px;font-size:15px}
+.md{font-family:var(--serif);font-size:17px;line-height:1.65}
+.md h1,.md h2,.md h3{font-family:var(--serif);margin:16px 0 4px}
+.check li{margin:3px 0;list-style:"☐  "} .check{padding-left:22px}
+.slide{border-left:3px solid var(--pen);padding:4px 0 4px 12px;margin:12px 0}
+.slide b{display:block}
+.files a,.files button{margin-right:8px}
+.msg{padding:10px 14px;border-radius:8px;margin:0 0 16px;background:var(--card);border:1px solid var(--line)}
+.msg.err{border-color:var(--err);color:var(--err)} .msg.ok{border-color:var(--ok);color:var(--ok)}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+.tag-cached{font-size:12px;background:var(--marker);padding:1px 7px;border-radius:10px;margin-left:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--pen);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:720px){body{grid-template-columns:1fr}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;padding:14px}nav h1{width:100%;margin:0 0 6px}nav button{width:auto;border-left:0;border-bottom:3px solid transparent;border-radius:0}nav button.on{border-bottom-color:var(--pen)}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>Шкільний асистент</h1>
+  <button data-tab="tomorrow" class="on">На завтра</button>
+  <button data-tab="custom">Своя тема</button>
+  <button data-tab="settings">Налаштування</button>
+</nav>
+<main>
+  <div id="msg"></div>
+
+  <section id="tab-tomorrow">
+    <h2>Домашка <span class="tag" id="dayLabel">на завтра</span></h2>
+    <p class="sub">Підключіть щоденник один раз, потім натискайте «Оновити ДЗ».</p>
+    <div class="bar">
+      <button class="btn ghost" id="bConnect">Підключити щоденник</button>
+      <button class="btn" id="bRefresh">Оновити ДЗ</button>
+      <button class="btn ghost" id="bDebug" title="Зберегти HTML і скріншот у папку debug/">Діагностика</button>
+    </div>
+    <div class="bar">
+      <label style="margin:0">Стиль</label><select id="tStyle" style="width:auto"></select>
+      <label style="margin:0 0 0 10px"><input type="checkbox" id="tForce" style="width:auto"> Перегенерувати (ігнорувати кеш)</label>
+    </div>
+    <div class="bar"><button class="btn" id="bAll" hidden>Згенерувати все за один клік</button><span id="allProg"></span></div>
+    <div id="list"><p class="hint">Поки порожньо. Підключіть щоденник і натисніть «Оновити ДЗ», або скористайтесь вкладкою «Своя тема».</p></div>
+  </section>
+
+  <section id="tab-custom" hidden>
+    <h2>Своя тема</h2>
+    <p class="sub">Будь-яке завдання: вручну або з фото підручника.</p>
+    <div class="card">
+      <div class="row">
+        <div><label for="cSubject">Предмет</label><input id="cSubject" placeholder="Наприклад: Історія України"></div>
+        <div><label for="cKind">Формат</label>
+          <select id="cKind"><option value="homework">Звичайне ДЗ</option><option value="referat">Реферат / доповідь</option><option value="presentation">Презентація</option></select></div>
+        <div><label for="cStyle">Стиль оформлення</label><select id="cStyle"></select></div>
+        <div id="cPagesBox"><label for="cPages">Сторінок</label><input id="cPages" type="number" min="1" max="20" value="4"></div>
+        <div id="cSlidesBox" hidden><label for="cSlides">Слайдів</label><input id="cSlides" type="number" min="3" max="20" value="8"></div>
+      </div>
+      <label for="cTask">Тема або умова завдання</label>
+      <textarea id="cTask" placeholder="Тема реферату або текст завдання. Можна лишити порожнім, якщо додаєте фото."></textarea>
+      <label for="cFiles">Фото або скріншот завдання</label>
+      <input id="cFiles" type="file" accept="image/*" multiple>
+      <label style="font-weight:400"><input type="checkbox" id="cForce" style="width:auto"> Перегенерувати (ігнорувати кеш)</label>
+      <div class="bar" style="margin-top:14px"><button class="btn" id="cGo">Згенерувати</button></div>
+      <div id="cOut"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" hidden>
+    <h2>Налаштування</h2>
+    <p class="sub">Усе зберігається лише на вашому комп'ютері в config.json.</p>
+    <div class="card">
+      <div class="row">
+        <div><label for="s_first_name">Ім'я</label><input id="s_first_name"></div>
+        <div><label for="s_last_name">Прізвище</label><input id="s_last_name"></div>
+        <div><label for="s_klass">Клас</label><input id="s_klass" placeholder="10-Б"></div>
+        <div><label for="s_lang">Мова робіт</label><select id="s_lang"><option value="uk">Українська</option><option value="ru">Російська</option><option value="en">English</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="s_provider">Нейромережа</label><select id="s_provider"><option value="gemini">Google AI Studio (Gemini)</option><option value="openrouter">OpenRouter (:free моделі)</option></select></div>
+        <div><label for="s_default_style">Стиль за замовчуванням</label><select id="s_default_style"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="s_gemini_key">Ключ Gemini API</label><input id="s_gemini_key" type="password" autocomplete="off"><p class="hint">Безкоштовно: aistudio.google.com/apikey</p></div>
+        <div><label for="s_gemini_model">Модель Gemini</label><input id="s_gemini_model"></div>
+        <div><label for="s_openrouter_key">Ключ OpenRouter</label><input id="s_openrouter_key" type="password" autocomplete="off"><p class="hint">openrouter.ai/keys</p></div>
+        <div><label for="s_openrouter_model">Модель OpenRouter (текст)</label><input id="s_openrouter_model"></div>
+        <div><label for="s_openrouter_vision_model">Модель OpenRouter (фото)</label><input id="s_openrouter_vision_model"></div>
+      </div>
+      <div class="row">
+        <div><label for="s_pexels_key">Ключ Pexels (необов'язково)</label><input id="s_pexels_key" type="password" autocomplete="off"></div>
+        <div><label for="s_unsplash_key">Ключ Unsplash (необов'язково)</label><input id="s_unsplash_key" type="password" autocomplete="off"><p class="hint">Без ключів картинки шукаються у Wikimedia Commons.</p></div>
+        <div><label for="s_delay_sec">Пауза між запитами, с</label><input id="s_delay_sec" type="number" min="0" max="60"></div>
+      </div>
+      <div class="bar" style="margin-top:14px"><button class="btn" id="sSave">Зберегти</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const STYLES = {minimal:"Мінімалізм", strict:"Офіційний / строгий", newspaper:"Газетний / історичний"};
+const KINDS = {homework:"Звичайне ДЗ", referat:"Реферат / доповідь", presentation:"Презентація"};
+let CFG = {}, ITEMS = [], TARGET = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function note(text, kind=""){ $("#msg").innerHTML = text ? `<div class="msg ${kind}" role="status">${esc(text)}</div>` : ""; if(text) scrollTo({top:0}); }
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(data.detail || ("Помилка " + r.status));
+  return data;
+}
+function busy(btn, text, fn){
+  return async (...a) => { const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${text}`;
+    try { return await fn(...a); } finally { btn.disabled = false; btn.innerHTML = old; } };
+}
+function fillStyles(sel){ sel.innerHTML = Object.entries(STYLES).map(([k,v]) => `<option value="${k}">${v}</option>`).join(""); }
+
+/* мінімальний Markdown */
+function md(src){
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+  let html = "", list = false;
+  for(const raw of String(src).split("\n")){
+    const l = raw.trim(); let m;
+    if(list && !/^[-*•]\s+/.test(l)){ html += "</ul>"; list = false; }
+    if(!l) continue;
+    if(m = l.match(/^(#{1,3})\s+(.*)/)) html += `<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;
+    else if(m = l.match(/^[-*•]\s+(.*)/)){ if(!list){ html += "<ul>"; list = true; } html += `<li>${inl(m[1])}</li>`; }
+    else html += `<p>${inl(l)}</p>`;
+  }
+  return html + (list ? "</ul>" : "");
+}
+const copyBtn = (id) => `<button class="btn ghost small" data-copy="${id}">Копіювати</button>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if(b){ navigator.clipboard.writeText(document.getElementById(b.dataset.copy).dataset.raw || document.getElementById(b.dataset.copy).innerText).then(() => { const o=b.textContent; b.textContent="Скопійовано"; setTimeout(()=>b.textContent=o,1200); }); }
+  const o = e.target.closest("[data-open]");
+  if(o) api("/api/open",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:o.dataset.open,folder:o.dataset.folder==="1"})}).catch(err=>note(err.message,"err"));
+});
+
+let uid = 0;
+function renderResult(box, r){
+  const id = "r" + (++uid);
+  let h = `<div class="out">${r.cached ? '<span class="tag-cached">з кешу</span>' : ""}`;
+  if(r.text){ h += `<div id="${id}" class="md" data-raw="${esc(r.text)}">${md(r.text)}</div><div style="margin-top:8px">${copyBtn(id)}</div>`; }
+  if(r.slides){
+    h += `<h4>Текст виступу по слайдах</h4>`;
+    r.slides.forEach((s,i) => { const sid = `${id}s${i}`;
+      h += `<div class="slide"><b>${i+1}. ${esc(s.title)}</b><div id="${sid}">${esc(s.speaker_notes)}</div>${copyBtn(sid)}</div>`; });
+    const all = r.slides.map((s,i)=>`${i+1}. ${s.title}\n${s.speaker_notes}`).join("\n\n");
+    h += `<div id="${id}all" data-raw="${esc(all)}" hidden></div>${copyBtn(id+"all").replace("Копіювати","Копіювати весь виступ")}`;
+  }
+  if(r.files?.length){ h += `<h4>Файли</h4><div class="files">` + r.files.map(f =>
+    `<button class="btn small" data-open="${esc(f.path)}">Відкрити ${esc(f.name)}</button><a class="btn ghost small" style="text-decoration:none;display:inline-block" href="${esc(f.url)}" download>Зберегти</a>`).join("") +
+    `<button class="btn ghost small" data-open="${esc(r.files[0].path)}" data-folder="1">Показати папку</button></div>`; }
+  h += `<h4>Чек-лист перед здачею</h4><ul class="check">${(r.checklist||[]).map(c=>`<li>${esc(c)}</li>`).join("")}</ul></div>`;
+  box.innerHTML = h;
+}
+
+async function generate({subject, task, kind, style, force, pages, slides, files, attachments}){
+  const fd = new FormData();
+  fd.set("subject", subject); fd.set("task", task || ""); fd.set("kind", kind); fd.set("style", style);
+  fd.set("force", force); fd.set("pages", pages||4); fd.set("slides", slides||8); fd.set("attachments", (attachments||[]).join(","));
+  for(const f of (files||[])) fd.append("files", f);
+  return api("/api/generate", {method:"POST", body: fd});
+}
+
+/* вкладки */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab===t));
+  ["tomorrow","custom","settings"].forEach(x => $("#tab-"+x).hidden = x!==t);
+}
+
+/* налаштування */
+const FIELDS = ["first_name","last_name","klass","lang","provider","default_style","gemini_key","gemini_model","openrouter_key","openrouter_model","openrouter_vision_model","pexels_key","unsplash_key","delay_sec"];
+async function loadConfig(){
+  CFG = await api("/api/config");
+  FIELDS.forEach(k => { const el = $("#s_"+k); if(el) el.value = CFG[k] ?? ""; });
+  $("#tStyle").value = $("#cStyle").value = CFG.default_style || "minimal";
+  if(!CFG.configured){ showTab("settings"); note("Вітаємо! Заповніть ім'я, клас і ключ нейромережі, щоб почати."); }
+}
+$("#sSave").onclick = busy($("#sSave"), "Зберігаю…", async () => {
+  const body = {}; FIELDS.forEach(k => { const el = $("#s_"+k); body[k] = el.type==="number" ? Number(el.value) : el.value.trim(); });
+  CFG = await api("/api/config", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  await loadConfig();
+  note(CFG.configured ? "Збережено." : "Збережено, але ще не вистачає імені, класу або ключа.", CFG.configured ? "ok" : "err");
+});
+
+/* щоденник */
+$("#bConnect").onclick = busy($("#bConnect"), "Вікно входу відкрито…", async () => {
+  note("Увійдіть у «Єдину школу», відкрийте сторінку щоденника з ДЗ і закрийте вікно браузера.");
+  try { const r = await api("/api/diary/connect", {method:"POST"}); note(r.message, "ok"); } catch(e){ note(e.message,"err"); }
+});
+async function refresh(debug){
+  try{
+    const r = await api("/api/diary/refresh", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({tomorrow:true, debug})});
+    ITEMS = r.items; TARGET = r.target;
+    if(TARGET){ const d = new Date(TARGET+"T00:00"); $("#dayLabel").textContent = "на " + d.toLocaleDateString("uk-UA",{weekday:"long", day:"numeric", month:"long"}); }
+    renderList(); note(r.message || (debug ? "Діагностику збережено в папку debug/." : ""), r.message ? "err" : "ok");
+  }catch(e){ note(e.message,"err"); }
+}
+$("#bRefresh").onclick = busy($("#bRefresh"), "Оновлюю…", () => refresh(false));
+$("#bDebug").onclick = busy($("#bDebug"), "Збираю…", () => refresh(true));
+
+function renderList(){
+  $("#bAll").hidden = !ITEMS.length;
+  $("#list").innerHTML = ITEMS.map((it,i) => `
+    <div class="card task" id="t${i}">
+      <input type="checkbox" checked data-pick="${i}" aria-label="Обрати" style="width:auto;margin-top:6px">
+      <div><h3>${esc(it.subject)}</h3><p>${esc(it.text)}</p>
+        ${it.attachments?.length ? `<p class="hint">Вкладення: ${it.attachments.map(a=>esc(a.name)).join(", ")}${it.images?.length ? " (фото передано нейромережі)" : ""}</p>`:""}
+        <div class="ctl"><select data-kind="${i}">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
+        <button class="btn small" data-gen="${i}">Згенерувати</button></div>
+        <div id="o${i}"></div></div>
+    </div>`).join("");
+}
+async function genItem(i){
+  const it = ITEMS[i], box = $("#o"+i), btn = document.querySelector(`[data-gen="${i}"]`);
+  box.innerHTML = `<p class="hint"><span class="spin"></span>Генерую…</p>`; btn.disabled = true;
+  try{
+    const kind = document.querySelector(`[data-kind="${i}"]`).value;
+    const r = await generate({subject: it.subject, task: it.text, kind, style: $("#tStyle").value, force: $("#tForce").checked, attachments: it.images});
+    renderResult(box, r);
+  }catch(e){ box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+  btn.disabled = false;
+}
+$("#list").addEventListener("click", e => { const g = e.target.closest("[data-gen]"); if(g) genItem(+g.dataset.gen); });
+$("#bAll").onclick = busy($("#bAll"), "Генерую пакетом…", async () => {
+  const picks = [...document.querySelectorAll("[data-pick]")].filter(c=>c.checked).map(c=>+c.dataset.pick);
+  for(let n=0;n<picks.length;n++){ $("#allProg").textContent = `${n+1} з ${picks.length}`; await genItem(picks[n]); }
+  $("#allProg").textContent = "Готово: " + picks.length;
+});
+
+/* своя тема */
+$("#cKind").onchange = () => { const k=$("#cKind").value; $("#cPagesBox").hidden = k!=="referat"; $("#cSlidesBox").hidden = k!=="presentation"; };
+$("#cKind").onchange();
+$("#cGo").onclick = busy($("#cGo"), "Генерую…", async () => {
+  const subject = $("#cSubject").value.trim() || "Загальне";
+  try{
+    const r = await generate({subject, task:$("#cTask").value, kind:$("#cKind").value, style:$("#cStyle").value, force:$("#cForce").checked,
+      pages:$("#cPages").value, slides:$("#cSlides").value, files:$("#cFiles").files});
+    renderResult($("#cOut"), r); note("");
+  }catch(e){ note(e.message,"err"); }
+});
+
+fillStyles($("#tStyle")); fillStyles($("#cStyle")); fillStyles($("#s_default_style"));
+loadConfig();
+setInterval(() => fetch('/api/ping').catch(()=>{}), 5000); fetch('/api/ping');
+</script>
+</body>
+</html>
