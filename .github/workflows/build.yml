@@ -1,0 +1,31 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: edu-helper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyinstaller pywebview
+      - name: Build single exe
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name ShkilnyiAsystent
+          --add-data "frontend;frontend" --add-data "selectors.json;."
+          --collect-all playwright --collect-all webview --collect-submodules uvicorn
+          app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShkilnyiAsystent
+          path: edu-helper/dist/ShkilnyiAsystent.exe
